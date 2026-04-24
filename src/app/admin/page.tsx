@@ -1,0 +1,365 @@
+'use client'
+
+import { useState, useEffect } from 'react'
+import { useSession } from 'next-auth/react'
+import { useRouter } from 'next/navigation'
+import Link from 'next/link'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import Header from '@/components/Header'
+import { api } from '@/lib/api'
+
+interface Job {
+  id: string
+  title: string
+  company: string
+  location: string
+  category: string
+  type: string
+  salary?: string
+  slug: string
+  description: string
+  applyLink: string
+  isActive: boolean
+  createdAt: string
+}
+
+export default function AdminPage() {
+  const { data: session, status } = useSession()
+  const router = useRouter()
+  const [jobs, setJobs] = useState<Job[]>([])
+  const [loading, setLoading] = useState(true)
+  const [showCreateForm, setShowCreateForm] = useState(false)
+  const [editingJob, setEditingJob] = useState<Job | null>(null)
+  const [formData, setFormData] = useState({
+    title: '',
+    description: '',
+    company: '',
+    location: '',
+    category: '',
+    type: '',
+    salary: '',
+    applyLink: '',
+  })
+
+  useEffect(() => {
+    if (status === 'loading') return
+    if (!session) {
+      router.push('/login?callbackUrl=/admin')
+      return
+    }
+    fetchJobs()
+  }, [session, status, router])
+
+  const fetchJobs = async () => {
+    try {
+      const data = await api.get('/api/jobs?limit=100')
+      setJobs(data)
+    } catch (error) {
+      console.error('Error fetching jobs:', error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setLoading(true)
+
+    try {
+      if (editingJob) {
+        await api.put(`/api/jobs/${editingJob.slug}`, formData)
+      } else {
+        await api.post('/api/jobs', formData)
+      }
+      
+      setFormData({
+        title: '',
+        description: '',
+        company: '',
+        location: '',
+        category: '',
+        type: '',
+        salary: '',
+        applyLink: '',
+      })
+      setShowCreateForm(false)
+      setEditingJob(null)
+      fetchJobs()
+    } catch (error) {
+      console.error('Error saving job:', error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleEdit = (job: Job) => {
+    setEditingJob(job)
+    setFormData({
+      title: job.title,
+      description: job.description,
+      company: job.company,
+      location: job.location,
+      category: job.category,
+      type: job.type,
+      salary: job.salary || '',
+      applyLink: job.applyLink,
+    })
+    setShowCreateForm(true)
+  }
+
+  const handleDelete = async (slug: string) => {
+    if (!confirm('Are you sure you want to delete this job?')) return
+
+    try {
+      await api.delete(`/api/jobs/${slug}`)
+      fetchJobs()
+    } catch (error) {
+      console.error('Error deleting job:', error)
+    }
+  }
+
+  const handleToggleActive = async (job: Job) => {
+    try {
+      await api.put(`/api/jobs/${job.slug}`, { isActive: !job.isActive })
+      fetchJobs()
+    } catch (error) {
+      console.error('Error toggling job status:', error)
+    }
+  }
+
+  if (status === 'loading') {
+    return (
+      <div className="min-h-screen bg-gray-50">
+        <Header />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="animate-pulse">
+            <div className="h-8 bg-gray-200 rounded w-1/4 mb-8"></div>
+            <div className="space-y-4">
+              {[...Array(5)].map((_, i) => (
+                <div key={i} className="h-20 bg-gray-200 rounded"></div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (!session) {
+    return null
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <Header />
+      
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="flex justify-between items-center mb-8">
+          <h1 className="text-3xl font-bold text-gray-900">Admin Dashboard</h1>
+          <Button onClick={() => setShowCreateForm(true)}>
+            Create New Job
+          </Button>
+        </div>
+
+        {(showCreateForm || editingJob) && (
+          <Card className="mb-8">
+            <CardHeader>
+              <CardTitle>
+                {editingJob ? 'Edit Job' : 'Create New Job'}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={handleSubmit} className="space-y-6">
+                <div className="grid md:grid-cols-2 gap-6">
+                  <div>
+                    <Label htmlFor="title">Job Title</Label>
+                    <Input
+                      id="title"
+                      value={formData.title}
+                      onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="company">Company</Label>
+                    <Input
+                      id="company"
+                      value={formData.company}
+                      onChange={(e) => setFormData({ ...formData, company: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="location">Location</Label>
+                    <Input
+                      id="location"
+                      value={formData.location}
+                      onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="category">Category</Label>
+                    <Input
+                      id="category"
+                      value={formData.category}
+                      onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="type">Job Type</Label>
+                    <Input
+                      id="type"
+                      value={formData.type}
+                      onChange={(e) => setFormData({ ...formData, type: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="salary">Salary (Optional)</Label>
+                    <Input
+                      id="salary"
+                      value={formData.salary}
+                      onChange={(e) => setFormData({ ...formData, salary: e.target.value })}
+                    />
+                  </div>
+                </div>
+                <div>
+                  <Label htmlFor="description">Job Description</Label>
+                  <textarea
+                    id="description"
+                    value={formData.description}
+                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                    required
+                    rows={6}
+                    className="w-full border border-gray-300 rounded-md px-3 py-2"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="applyLink">Application Link</Label>
+                  <Input
+                    id="applyLink"
+                    type="url"
+                    value={formData.applyLink}
+                    onChange={(e) => setFormData({ ...formData, applyLink: e.target.value })}
+                    required
+                  />
+                </div>
+                <div className="flex gap-4">
+                  <Button type="submit" disabled={loading}>
+                    {loading ? 'Saving...' : (editingJob ? 'Update Job' : 'Create Job')}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      setShowCreateForm(false)
+                      setEditingJob(null)
+                      setFormData({
+                        title: '',
+                        description: '',
+                        company: '',
+                        location: '',
+                        category: '',
+                        type: '',
+                        salary: '',
+                        applyLink: '',
+                      })
+                    }}
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              </form>
+            </CardContent>
+          </Card>
+        )}
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Job Listings ({jobs.length})</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {loading ? (
+              <div className="space-y-4">
+                {[...Array(5)].map((_, i) => (
+                  <div key={i} className="animate-pulse">
+                    <div className="h-20 bg-gray-200 rounded"></div>
+                  </div>
+                ))}
+              </div>
+            ) : jobs.length > 0 ? (
+              <div className="space-y-4">
+                {jobs.map((job) => (
+                  <div key={job.id} className="border border-gray-200 rounded-lg p-4">
+                    <div className="flex justify-between items-start">
+                      <div className="flex-1">
+                        <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                          {job.title}
+                        </h3>
+                        <p className="text-gray-600 mb-2">{job.company}</p>
+                        <div className="flex flex-wrap gap-4 text-sm text-gray-500">
+                          <span>📍 {job.location}</span>
+                          <span>💼 {job.type}</span>
+                          <span>📂 {job.category}</span>
+                          {job.salary && <span>💰 {job.salary}</span>}
+                          <span>📅 {new Date(job.createdAt).toLocaleDateString()}</span>
+                        </div>
+                        <div className="mt-2">
+                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                            job.isActive 
+                              ? 'bg-green-100 text-green-800' 
+                              : 'bg-red-100 text-red-800'
+                          }`}>
+                            {job.isActive ? 'Active' : 'Inactive'}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="flex gap-2 ml-4">
+                        <Link href={`/jobs/${job.slug}`} target="_blank">
+                          <Button variant="outline" size="sm">View</Button>
+                        </Link>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleEdit(job)}
+                        >
+                          Edit
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleToggleActive(job)}
+                        >
+                          {job.isActive ? 'Deactivate' : 'Activate'}
+                        </Button>
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          onClick={() => handleDelete(job.slug)}
+                        >
+                          Delete
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-12">
+                <p className="text-gray-600">No jobs posted yet.</p>
+                <Button onClick={() => setShowCreateForm(true)} className="mt-4">
+                  Create Your First Job
+                </Button>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  )
+}
