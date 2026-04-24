@@ -26,7 +26,7 @@ export default function Header() {
             <Link href="/jobs" className="text-gray-700 hover:text-green-600 transition-colors">
               Browse Jobs
             </Link>
-            {session && (
+            {session && session.user?.role === 'ADMIN' && (
               <Link href="/admin" className="text-gray-700 hover:text-green-600 transition-colors">
                 Admin
               </Link>
@@ -94,7 +94,7 @@ export default function Header() {
               <Link href="/jobs" className="text-gray-700 hover:text-green-600">
                 Browse Jobs
               </Link>
-              {session && (
+              {session && session.user?.role === 'ADMIN' && (
                 <Link href="/admin" className="text-gray-700 hover:text-green-600">
                   Admin
                 </Link>

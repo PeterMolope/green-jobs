@@ -50,6 +50,10 @@ export default function AdminPage() {
       router.push('/login?callbackUrl=/admin')
       return
     }
+    if (session?.user?.role !== 'ADMIN') {
+      router.push('/unauthorized')
+      return
+    }
     fetchJobs()
   }, [session, status, router])
 
@@ -69,6 +73,11 @@ export default function AdminPage() {
     setLoading(true)
 
     try {
+      if (session?.user?.role !== 'ADMIN') {
+        alert('Access denied. Admin access required.')
+        return
+      }
+
       if (editingJob) {
         await api.put(`/api/jobs/${editingJob.slug}`, formData)
       } else {
@@ -96,6 +105,11 @@ export default function AdminPage() {
   }
 
   const handleEdit = (job: Job) => {
+    if (session?.user?.role !== 'ADMIN') {
+      alert('Access denied. Admin access required.')
+      return
+    }
+
     setEditingJob(job)
     setFormData({
       title: job.title,
@@ -113,6 +127,11 @@ export default function AdminPage() {
   const handleDelete = async (slug: string) => {
     if (!confirm('Are you sure you want to delete this job?')) return
 
+    if (session?.user?.role !== 'ADMIN') {
+      alert('Access denied. Admin access required.')
+      return
+    }
+
     try {
       await api.delete(`/api/jobs/${slug}`)
       fetchJobs()
@@ -122,6 +141,11 @@ export default function AdminPage() {
   }
 
   const handleToggleActive = async (job: Job) => {
+    if (session?.user?.role !== 'ADMIN') {
+      alert('Access denied. Admin access required.')
+      return
+    }
+
     try {
       await api.put(`/api/jobs/${job.slug}`, { isActive: !job.isActive })
       fetchJobs()
@@ -159,12 +183,14 @@ export default function AdminPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex justify-between items-center mb-8">
           <h1 className="text-3xl font-bold text-gray-900">Admin Dashboard</h1>
-          <Button onClick={() => setShowCreateForm(true)}>
-            Create New Job
-          </Button>
+          {session?.user?.role === 'ADMIN' && (
+            <Button onClick={() => setShowCreateForm(true)}>
+              Create New Job
+            </Button>
+          )}
         </div>
 
-        {(showCreateForm || editingJob) && (
+        {session?.user?.role === 'ADMIN' && (showCreateForm || editingJob) && (
           <Card className="mb-8">
             <CardHeader>
               <CardTitle>
@@ -323,27 +349,31 @@ export default function AdminPage() {
                         <Link href={`/jobs/${job.slug}`} target="_blank">
                           <Button variant="outline" size="sm">View</Button>
                         </Link>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => handleEdit(job)}
-                        >
-                          Edit
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => handleToggleActive(job)}
-                        >
-                          {job.isActive ? 'Deactivate' : 'Activate'}
-                        </Button>
-                        <Button
-                          variant="destructive"
-                          size="sm"
-                          onClick={() => handleDelete(job.slug)}
-                        >
-                          Delete
-                        </Button>
+                        {session?.user?.role === 'ADMIN' && (
+                          <>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleEdit(job)}
+                            >
+                              Edit
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleToggleActive(job)}
+                            >
+                              {job.isActive ? 'Deactivate' : 'Activate'}
+                            </Button>
+                            <Button
+                              variant="destructive"
+                              size="sm"
+                              onClick={() => handleDelete(job.slug)}
+                            >
+                              Delete
+                            </Button>
+                          </>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -352,9 +382,11 @@ export default function AdminPage() {
             ) : (
               <div className="text-center py-12">
                 <p className="text-gray-600">No jobs posted yet.</p>
-                <Button onClick={() => setShowCreateForm(true)} className="mt-4">
-                  Create Your First Job
-                </Button>
+                {session?.user?.role === 'ADMIN' && (
+                  <Button onClick={() => setShowCreateForm(true)} className="mt-4">
+                    Create Your First Job
+                  </Button>
+                )}
               </div>
             )}
           </CardContent>
