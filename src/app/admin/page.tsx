@@ -51,7 +51,7 @@ export default function AdminPage() {
       return
     }
     if (session?.user?.role !== 'ADMIN') {
-      router.push('/unauthorized')
+      router.push('/access-denied')
       return
     }
     fetchJobs()
