@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -24,7 +24,7 @@ interface Job {
   createdAt: string
 }
 
-export default function JobsPage() {
+function JobsContent() {
   const [jobs, setJobs] = useState<Job[]>([])
   const [loading, setLoading] = useState(true)
   const searchParams = useSearchParams()
@@ -262,5 +262,13 @@ export default function JobsPage() {
         </div>
       </div>
     </div>
+  )
+}
+
+export default function JobsPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-gray-50"><Header /><div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8"><div className="text-center">Loading...</div></div></div>}>
+      <JobsContent />
+    </Suspense>
   )
 }
