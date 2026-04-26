@@ -7,11 +7,11 @@ const nextConfig = {
     return [
       {
         source: '/api/auth/:path*',
-        destination: 'http://localhost:3000/api/auth/:path*',
+        destination: 'https://backend-nine-phi-12.vercel.app/api/auth/:path*',
       },
       {
         source: '/api/jobs/:path*',
-        destination: 'http://localhost:3000/api/jobs/:path*',
+        destination: 'https://backend-nine-phi-12.vercel.app/api/jobs/:path*',
       },
     ]
   },
