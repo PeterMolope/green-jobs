@@ -15,11 +15,10 @@ const nextConfig = {
       },
     ]
   },
-}
-
-module.exports = {
-  ...nextConfig,
   experimental: {
     turbo: false
   }
 }
+
+module.exports = nextConfig
+
