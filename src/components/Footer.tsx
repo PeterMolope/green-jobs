@@ -62,6 +62,14 @@ export default function Footer() {
                   Register
                 </Link>
               </li>
+              
+            </ul>
+          </div>
+
+          {/* Admin Only Section */}
+          <div>
+            <h4 className="text-lg font-semibold mb-4">Support</h4>
+            <ul className="space-y-2">
               <li>
                 <Link href="/contact" className="text-gray-300 hover:text-green-400 transition-colors">
                   Contact Us
@@ -69,37 +77,11 @@ export default function Footer() {
               </li>
             </ul>
           </div>
-
-          {/* Admin Only Section */}
-          <div>
-            <h4 className="text-lg font-semibold mb-4">Admin</h4>
-            <ul className="space-y-2">
-              {session && session.user?.role === 'ADMIN' && (
-                <>
-                  <li>
-                    <Link href="/admin" className="text-gray-300 hover:text-green-400 transition-colors">
-                      Admin Dashboard
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/admin/manage-listings" className="text-gray-300 hover:text-green-400 transition-colors">
-                      Manage Listings
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/admin/post-jobs" className="text-gray-300 hover:text-green-400 transition-colors">
-                      Post Jobs
-                    </Link>
-                  </li>
-                </>
-              )}
-            </ul>
-          </div>
         </div>
 
         <div className="border-t border-gray-800 mt-8 pt-8 text-center">
           <p className="text-gray-400">
-            © 2024 Green Jobs. All rights reserved. | 
+            © 2026 Green Jobs. All rights reserved. | 
             <Link href="/privacy" className="hover:text-green-400 transition-colors ml-1">
               Privacy Policy
             </Link> | 
