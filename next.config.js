@@ -10,14 +10,15 @@ const nextConfig = {
   ]
   },
   async rewrites() {
+    const backendUrl = process.env.BACKEND_URL
     return [
-      // {
-      //   source: '/api/auth/:path*',
-      //   destination: 'https://backend-nine-phi-12.vercel.app/api/auth/:path*',
-      // },
+      {
+        source: '/api/auth/:path*',
+        destination: `${backendUrl}/api/auth/:path*`,
+      },
       {
         source: '/api/jobs/:path*',
-        destination: 'https://backend-nine-phi-12.vercel.app/api/jobs/:path*',
+        destination: `${backendUrl}/api/jobs/:path*`,
       },
     ]
   },
