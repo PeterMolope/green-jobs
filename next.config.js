@@ -11,13 +11,13 @@ const nextConfig = {
   },
   async rewrites() {
     return [
-      {
-        source: '/api/auth/:path*',
-        destination: 'https://green-jobs-a75e.onrender.com/api/auth/:path*',
-      },
+      // {
+      //   source: '/api/auth/:path*',
+      //   destination: 'https://backend-nine-phi-12.vercel.app/api/auth/:path*',
+      // },
       {
         source: '/api/jobs/:path*',
-        destination: 'https://green-jobs-a75e.onrender.com/api/jobs/:path*',
+        destination: 'https://backend-nine-phi-12.vercel.app/api/jobs/:path*',
       },
     ]
   },
