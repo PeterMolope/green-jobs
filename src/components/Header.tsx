@@ -26,6 +26,12 @@ export default function Header() {
             <Link href="/jobs" className="text-gray-700 hover:text-green-600 transition-colors">
               Browse Jobs
             </Link>
+            <Link href="/about-us" className="text-gray-700 hover:text-green-600 transition-colors">
+              About Us
+            </Link>
+            <Link href="/contact" className="text-gray-700 hover:text-green-600 transition-colors">
+              Contact Us
+            </Link>
             {session && session.user?.role === 'ADMIN' && (
               <Link href="/admin" className="text-gray-700 hover:text-green-600 transition-colors">
                 Admin
@@ -93,6 +99,12 @@ export default function Header() {
               </Link>
               <Link href="/jobs" className="text-gray-700 hover:text-green-600">
                 Browse Jobs
+              </Link>
+              <Link href="/about-us" className="text-gray-700 hover:text-green-600">
+                About Us
+              </Link>
+              <Link href="/contact" className="text-gray-700 hover:text-green-600">
+                Contact Us
               </Link>
               {session && session.user?.role === 'ADMIN' && (
                 <Link href="/admin" className="text-gray-700 hover:text-green-600">
