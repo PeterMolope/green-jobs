@@ -19,6 +19,12 @@ const nextConfig = {
       },
     ]
   },
+
+  // Fix Turbopack configuration
+  turbopack: {},
+  
+  // Move serverExternalPackages from experimental to top level
+  serverExternalPackages: ['@prisma/client'],
 }
 
 module.exports = nextConfig
