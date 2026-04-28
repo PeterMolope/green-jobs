@@ -98,7 +98,7 @@ export default function Home() {
             {categories.map((category) => (
               <Link
                 key={category}
-                href={`/jobs?category=${encodeURIComponent(category.toLowerCase())}`}
+                href={`/jobs?category=${encodeURIComponent(category)}`}
                 className="bg-white p-6 rounded-lg border border-gray-200 hover:border-green-500 hover:shadow-lg transition-all"
               >
                 <div className="text-center">

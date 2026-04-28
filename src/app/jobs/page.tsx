@@ -30,7 +30,7 @@ function JobsContent() {
   const searchParams = useSearchParams()
   const router = useRouter()
 
-  const categories = ['all', 'technology', 'finance', 'healthcare', 'education', 'marketing', 'sales', 'engineering', 'customer service']
+  const categories = ['all', 'Technology', 'Finance', 'Healthcare', 'Education', 'Marketing', 'Sales', 'Engineering', 'Customer Service']
   const locations = ['all', 'johannesburg', 'cape town', 'durban', 'pretoria', 'port elizabeth', 'bloemfontein']
   const jobTypes = ['all', 'full-time', 'part-time', 'contract', 'remote', 'internship']
 
