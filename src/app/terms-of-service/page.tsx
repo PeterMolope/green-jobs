@@ -238,7 +238,7 @@ export default function TermsOfService() {
               </p>
               <div className="bg-gray-50 p-4 rounded-lg">
                 <p className="text-gray-600">
-                  <strong>Email:</strong> legal@greenjobs.co.za<br />
+                  <strong>Email:</strong> legal@green-jobs.co.za<br />
                   <strong>Platform:</strong> <a href="https://green-jobs-a75e.onrender.com" className="text-green-600 hover:text-green-700">green-jobs-a75e.onrender.com</a>
                 </p>
               </div>
