@@ -17,8 +17,14 @@ export default function Footer() {
             </h3>
             <p className="text-gray-300 mb-4">
               Discover your next career opportunity with top South African companies. 
-              Browse jobs, apply online, and advance your career.
+              Browse jobs, apply directly on company websites, and advance your career.
             </p>
+            <div className="bg-green-900 bg-opacity-50 p-3 rounded-lg mb-4">
+              <p className="text-green-300 text-sm">
+                <strong>Important:</strong> We are a job board aggregator, not a recruitment agency. 
+                We do not collect CVs - all applications are made directly to the hiring companies.
+              </p>
+            </div>
             <div className="flex space-x-4">
               <a href="#" className="text-gray-400 hover:text-white transition-colors">
                 <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
@@ -66,10 +72,20 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Admin Only Section */}
+          {/* Legal */}
           <div>
-            <h4 className="text-lg font-semibold mb-4">Support</h4>
+            <h4 className="text-lg font-semibold mb-4">Legal</h4>
             <ul className="space-y-2">
+              <li>
+                <Link href="/privacy-policy" className="text-gray-300 hover:text-green-400 transition-colors">
+                  Privacy Policy
+                </Link>
+              </li>
+              <li>
+                <Link href="/terms-of-service" className="text-gray-300 hover:text-green-400 transition-colors">
+                  Terms of Service
+                </Link>
+              </li>
               <li>
                 <Link href="/contact" className="text-gray-300 hover:text-green-400 transition-colors">
                   Contact Us
@@ -82,10 +98,10 @@ export default function Footer() {
         <div className="border-t border-gray-800 mt-8 pt-8 text-center">
           <p className="text-gray-400">
             © 2026 Green Jobs. All rights reserved. | 
-            <Link href="/privacy" className="hover:text-green-400 transition-colors ml-1">
+            <Link href="/privacy-policy" className="hover:text-green-400 transition-colors ml-1">
               Privacy Policy
             </Link> | 
-            <Link href="/terms" className="hover:text-green-400 transition-colors ml-1">
+            <Link href="/terms-of-service" className="hover:text-green-400 transition-colors ml-1">
               Terms of Service
             </Link>
           </p>
