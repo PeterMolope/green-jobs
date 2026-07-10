@@ -32,7 +32,7 @@ export default function ContactPage() {
     )
     
     // Open email client
-    window.location.href = `mailto:ptrmolope+greenjobs@gmail.com?subject=${subject}&body=${body}`
+    window.location.href = `mailto:info@green-jobs.co.za?subject=${subject}&body=${body}`
     
     // Simulate submission
     setTimeout(() => {
@@ -69,7 +69,7 @@ export default function ContactPage() {
             <h2 className="text-2xl font-bold text-gray-900 mb-2">Message Sent!</h2>
             <p className="text-gray-600 mb-6">
               Your email client should have opened with your message ready to send. 
-              If it didn't open, please email us directly at <strong>ptrmolope+greenjobs@gmail.com</strong>
+              If it didn't open, please email us directly at <strong>info@green-jobs.co.za</strong>
             </p>
             <button
               onClick={() => setSubmitted(false)}
@@ -169,8 +169,8 @@ export default function ContactPage() {
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">Email</h3>
             <p className="text-gray-600">
-              <a href="mailto:ptrmolope+greenjobs@gmail.com" className="text-green-600 hover:text-green-700">
-                ptrmolope+greenjobs@gmail.com
+              <a href="mailto:info@green-jobs.co.za" className="text-green-600 hover:text-green-700">
+                info@green-jobs.co.za
               </a>
             </p>
           </div>

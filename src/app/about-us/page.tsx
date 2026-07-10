@@ -215,7 +215,7 @@ export default function AboutUs() {
                 </p>
                 <div className="space-y-2">
                   <p className="text-gray-600">
-                    <strong>Email:</strong> <a href="mailto:ptrmolope+greenjobs@gmail.com" className="text-green-600 hover:text-green-700">ptrmolope+greenjobs@gmail.com</a>
+                    <strong>Email:</strong> <a href="mailto:info@green-jobs.co.za" className="text-green-600 hover:text-green-700">info@green-jobs.co.za</a>
                   </p>
                   <p className="text-gray-600">
                     <strong>Platform:</strong> <a href="https://green-jobs-a75e.onrender.com" className="text-green-600 hover:text-green-700">green-jobs-a75e.onrender.com</a>

@@ -30,12 +30,20 @@ export default function JobDetailPage() {
   const [job, setJob] = useState<Job | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [hasApplied, setHasApplied] = useState(false)
+  const [applying, setApplying] = useState(false)
 
   useEffect(() => {
     if (params.slug) {
       fetchJob(params.slug as string)
     }
   }, [params.slug])
+
+  useEffect(() => {
+    if (session?.user?.email && job) {
+      checkApplicationStatus()
+    }
+  }, [session, job])
 
   const fetchJob = async (slug: string) => {
     try {
@@ -49,15 +57,59 @@ export default function JobDetailPage() {
     }
   }
 
-  const handleApply = () => {
+  const checkApplicationStatus = async () => {
+    try {
+      const response = await fetch('/api/applications')
+      if (response.ok) {
+        const applications = await response.json()
+        const applied = applications.some((app: any) => app.jobId === job?.id)
+        setHasApplied(applied)
+      }
+    } catch (error) {
+      console.error('Error checking application status:', error)
+    }
+  }
+
+  const handleApply = async () => {
     if (!session) {
       const currentUrl = window.location.pathname
       signIn(undefined, { callbackUrl: currentUrl })
       return
     }
     
-    if (job?.applyLink) {
-      window.open(job.applyLink, '_blank')
+    if (hasApplied) {
+      return
+    }
+
+    setApplying(true)
+    
+    try {
+      const response = await fetch('/api/applications', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          jobId: job?.id,
+          coverLetter: null
+        })
+      })
+
+      if (response.ok) {
+        setHasApplied(true)
+        // Also open the external apply link if available
+        if (job?.applyLink) {
+          window.open(job.applyLink, '_blank')
+        }
+      } else {
+        const error = await response.json()
+        alert(error.error || 'Failed to submit application')
+      }
+    } catch (error) {
+      console.error('Error applying:', error)
+      alert('Failed to submit application')
+    } finally {
+      setApplying(false)
     }
   }
 
@@ -172,8 +224,9 @@ export default function JobDetailPage() {
                     onClick={handleApply}
                     size="lg"
                     className="bg-green-600 hover:bg-green-700"
+                    disabled={hasApplied || applying}
                   >
-                    {status === 'loading' ? 'Loading...' : session ? 'Apply Now' : 'Sign In to Apply'}
+                    {applying ? 'Submitting...' : hasApplied ? 'Applied' : (status === 'loading' ? 'Loading...' : session ? 'Apply Now' : 'Sign In to Apply')}
                   </Button>
                   <Button variant="outline" size="lg">
                     Save Job
@@ -220,8 +273,9 @@ export default function JobDetailPage() {
                 <Button 
                   onClick={handleApply}
                   className="w-full bg-green-600 hover:bg-green-700"
+                  disabled={hasApplied || applying}
                 >
-                  {status === 'loading' ? 'Loading...' : session ? 'Apply Now' : 'Sign In to Apply'}
+                  {applying ? 'Submitting...' : hasApplied ? 'Applied' : (status === 'loading' ? 'Loading...' : session ? 'Apply Now' : 'Sign In to Apply')}
                 </Button>
               </div>
             </div>
