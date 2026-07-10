@@ -46,14 +46,6 @@ export default function RegisterPage() {
       })
 
       setSuccess(true)
-      
-      setTimeout(() => {
-        signIn('credentials', {
-          email,
-          password,
-          callbackUrl: '/',
-        })
-      }, 2000)
     } catch (error: any) {
       setError(error.message || 'An error occurred. Please try again.')
     } finally {
@@ -77,11 +69,23 @@ export default function RegisterPage() {
                 Registration Successful!
               </CardTitle>
               <p className="text-gray-600">
-                You will be signed in automatically...
+                Please check your email to verify your account.
               </p>
             </CardHeader>
             <CardContent className="text-center">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600 mx-auto"></div>
+              <div className="text-green-600 text-6xl mb-4">✓</div>
+              <p className="text-gray-600 mb-4">
+                We've sent a verification link to <strong>{email}</strong>
+              </p>
+              <p className="text-sm text-gray-500">
+                Click the link in the email to activate your account, then sign in.
+              </p>
+              <button
+                onClick={() => router.push('/login')}
+                className="mt-6 text-green-600 hover:text-green-500 font-medium"
+              >
+                Go to Login
+              </button>
             </CardContent>
           </Card>
         </div>
