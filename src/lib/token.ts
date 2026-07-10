@@ -8,18 +8,18 @@ export const generateVerificationToken = async (email: string) => {
 
   // Delete existing token if there is one
   const existingToken = await prisma.verificationToken.findFirst({
-    where: { email }
+    where: { identifier: email }
   });
 
   if (existingToken) {
-    await prisma.verificationToken.delete({
-      where: { id: existingToken.id }
+    await prisma.verificationToken.deleteMany({
+      where: { identifier: email }
     });
   }
 
   const verificationToken = await prisma.verificationToken.create({
     data: {
-      email,
+      identifier: email,
       token,
       expires,
     }
