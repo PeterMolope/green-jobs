@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { useParams, useRouter } from 'next/navigation'
+import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -26,6 +26,7 @@ interface Job {
 export default function JobDetailPage() {
   const params = useParams()
   const router = useRouter()
+  const searchParams = useSearchParams()
   const { data: session, status } = useSession()
   const [job, setJob] = useState<Job | null>(null)
   const [loading, setLoading] = useState(true)
@@ -44,6 +45,14 @@ export default function JobDetailPage() {
       checkApplicationStatus()
     }
   }, [session, job])
+
+  // Auto-apply after sign-in if query param is present
+  useEffect(() => {
+    const autoApply = searchParams.get('auto_apply')
+    if (autoApply === 'true' && session && job && !hasApplied && !applying) {
+      handleApply()
+    }
+  }, [searchParams, session, job, hasApplied, applying])
 
   const fetchJob = async (slug: string) => {
     try {
@@ -73,16 +82,18 @@ export default function JobDetailPage() {
   const handleApply = async () => {
     if (!session) {
       const currentUrl = window.location.pathname
-      signIn(undefined, { callbackUrl: currentUrl })
+      // Add query param to auto-apply after sign-in
+      const callbackUrl = `${currentUrl}?auto_apply=true`
+      signIn(undefined, { callbackUrl })
       return
     }
-    
+
     if (hasApplied) {
       return
     }
 
     setApplying(true)
-    
+
     try {
       const response = await fetch('/api/applications', {
         method: 'POST',
