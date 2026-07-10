@@ -9,7 +9,6 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import Header from '@/components/Header'
-import { api } from '@/lib/api'
 
 export default function RegisterPage() {
   const [name, setName] = useState('')
@@ -39,11 +38,19 @@ export default function RegisterPage() {
     }
 
     try {
-      await api.post('/api/auth/register', {
-        name,
-        email,
-        password,
+      const response = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ name, email, password }),
       })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Registration failed')
+      }
 
       setSuccess(true)
     } catch (error: any) {
