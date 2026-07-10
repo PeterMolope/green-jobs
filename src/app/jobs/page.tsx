@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import Header from '@/components/Header'
-import AdSlot from '@/components/AdSlot'
 import { api } from '@/lib/api'
 
 interface Job {
@@ -162,7 +161,6 @@ function JobsContent() {
               </div>
             </div>
 
-            <AdSlot position="sidebar" className="mt-8" />
           </div>
 
           <div className="lg:w-3/4">

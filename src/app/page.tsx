@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import Header from '@/components/Header'
-import AdSlot from '@/components/AdSlot'
 import { api } from '@/lib/api'
 
 interface Job {
@@ -61,8 +60,6 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-gray-50">
       <Header />
-      
-      <AdSlot position="header" className="mb-8" />
       
       <section className="bg-gradient-to-r from-green-600 to-green-700 text-white py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
@@ -178,8 +175,6 @@ export default function Home() {
         </div>
       </section>
 
-      <AdSlot position="content" />
-
       <section className="py-16 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl font-bold text-gray-900 mb-8">
@@ -211,7 +206,6 @@ export default function Home() {
         </div>
       </section>
 
-      <AdSlot position="footer" />
     </div>
   )
 }

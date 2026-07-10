@@ -6,7 +6,6 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import Header from '@/components/Header'
-import AdSlot from '@/components/AdSlot'
 import { useSession, signIn } from 'next-auth/react'
 import { api } from '@/lib/api'
 
@@ -154,8 +153,6 @@ export default function JobDetailPage() {
                 </div>
               </div>
 
-              <AdSlot position="content" />
-
               <div className="prose max-w-none">
                 <h2 className="text-xl font-semibold text-gray-900 mb-4">Job Description</h2>
                 <div 
@@ -229,7 +226,6 @@ export default function JobDetailPage() {
               </div>
             </div>
 
-            <AdSlot position="sidebar" className="mt-8" />
           </div>
         </div>
       </div>
