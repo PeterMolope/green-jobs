@@ -5,7 +5,7 @@ import { prisma } from '@/lib/prisma'
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { jobId: string } }
+  { params }: { params: Promise<{ jobId: string }> }
 ) {
   try {
     const session = await getServerSession(authOptions)
@@ -17,7 +17,7 @@ export async function POST(
       )
     }
 
-    const { jobId } = params
+    const { jobId } = await params
     const userId = session.user.id
 
     // Check if job exists
@@ -72,7 +72,7 @@ export async function POST(
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { jobId: string } }
+  { params }: { params: Promise<{ jobId: string }> }
 ) {
   try {
     const session = await getServerSession(authOptions)
@@ -84,7 +84,7 @@ export async function DELETE(
       )
     }
 
-    const { jobId } = params
+    const { jobId } = await params
     const userId = session.user.id
 
     // Check if saved job exists
