@@ -74,6 +74,7 @@ function JobsContent() {
       const isSaved = savedJobs.has(jobId)
       const response = await fetch(`/api/jobs/${jobId}/save`, {
         method: isSaved ? 'DELETE' : 'POST',
+        credentials: 'include',
       })
 
       if (response.ok) {
@@ -84,6 +85,9 @@ function JobsContent() {
           newSavedJobs.add(jobId)
         }
         setSavedJobs(newSavedJobs)
+      } else {
+        const errorData = await response.json()
+        console.error('Save job error:', errorData)
       }
     } catch (error) {
       console.error('Error toggling save job:', error)

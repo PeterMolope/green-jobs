@@ -5,19 +5,23 @@ import { prisma } from '@/lib/prisma'
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: Promise<{ jobId: string }> }
+  context: { params: Promise<{ jobId: string }> }
 ) {
   try {
     const session = await getServerSession(authOptions)
 
-    if (!session?.user?.id) {
+    console.log('POST save job - Session:', session)
+    console.log('POST save job - User:', session?.user)
+
+    if (!session || !session.user || !session.user.id) {
+      console.log('POST save job - No valid session found')
       return NextResponse.json(
         { error: 'You must be logged in to save jobs' },
         { status: 401 }
       )
     }
 
-    const { jobId } = await params
+    const { jobId } = await context.params
     const userId = session.user.id
 
     // Check if job exists
@@ -72,19 +76,23 @@ export async function POST(
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: Promise<{ jobId: string }> }
+  context: { params: Promise<{ jobId: string }> }
 ) {
   try {
     const session = await getServerSession(authOptions)
 
-    if (!session?.user?.id) {
+    console.log('DELETE save job - Session:', session)
+    console.log('DELETE save job - User:', session?.user)
+
+    if (!session || !session.user || !session.user.id) {
+      console.log('DELETE save job - No valid session found')
       return NextResponse.json(
         { error: 'You must be logged in to unsave jobs' },
         { status: 401 }
       )
     }
 
-    const { jobId } = await params
+    const { jobId } = await context.params
     const userId = session.user.id
 
     // Check if saved job exists
