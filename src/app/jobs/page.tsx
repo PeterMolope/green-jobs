@@ -4,6 +4,7 @@ import { useState, useEffect, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { useSession } from 'next-auth/react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -25,9 +26,11 @@ interface Job {
 
 function JobsContent() {
   const [jobs, setJobs] = useState<Job[]>([])
+  const [savedJobs, setSavedJobs] = useState<Set<string>>(new Set())
   const [loading, setLoading] = useState(true)
   const searchParams = useSearchParams()
   const router = useRouter()
+  const { data: session } = useSession()
 
   const categories = ['all', 'Technology', 'Finance', 'Healthcare', 'Education', 'Marketing', 'Sales', 'Engineering', 'Customer Service']
   const locations = ['all', 'johannesburg', 'cape town', 'durban', 'pretoria', 'port elizabeth', 'bloemfontein']
@@ -42,7 +45,50 @@ function JobsContent() {
 
   useEffect(() => {
     fetchJobs()
-  }, [filters])
+    if (session?.user) {
+      fetchSavedJobs()
+    }
+  }, [filters, session])
+
+  const fetchSavedJobs = async () => {
+    if (!session?.user) return
+    try {
+      const response = await fetch('/api/user/saved-jobs')
+      if (response.ok) {
+        const data = await response.json()
+        const savedJobIds = new Set(data.map((sj: any) => sj.jobId) as string[])
+        setSavedJobs(savedJobIds)
+      }
+    } catch (error) {
+      console.error('Error fetching saved jobs:', error)
+    }
+  }
+
+  const toggleSaveJob = async (jobId: string) => {
+    if (!session?.user) {
+      alert('Please sign in to save jobs')
+      return
+    }
+
+    try {
+      const isSaved = savedJobs.has(jobId)
+      const response = await fetch(`/api/jobs/${jobId}/save`, {
+        method: isSaved ? 'DELETE' : 'POST',
+      })
+
+      if (response.ok) {
+        const newSavedJobs = new Set(savedJobs)
+        if (isSaved) {
+          newSavedJobs.delete(jobId)
+        } else {
+          newSavedJobs.add(jobId)
+        }
+        setSavedJobs(newSavedJobs)
+      }
+    } catch (error) {
+      console.error('Error toggling save job:', error)
+    }
+  }
 
   const fetchJobs = async () => {
     setLoading(true)
@@ -231,7 +277,12 @@ function JobsContent() {
                         <Link href={`/jobs/${job.slug}`}>
                           <Button>View Details</Button>
                         </Link>
-                        <Button variant="outline">Save Job</Button>
+                        <Button 
+                          variant={savedJobs.has(job.id) ? "default" : "outline"}
+                          onClick={() => toggleSaveJob(job.id)}
+                        >
+                          {savedJobs.has(job.id) ? '✓ Saved' : 'Save Job'}
+                        </Button>
                       </div>
                     </CardContent>
                   </Card>
