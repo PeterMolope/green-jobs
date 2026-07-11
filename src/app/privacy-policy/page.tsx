@@ -41,10 +41,44 @@ export default function PrivacyPolicy() {
               
               <h3 className="text-xl font-medium text-gray-900 mb-3">Account Information</h3>
               <ul className="list-disc pl-6 text-gray-600 mb-4">
-                <li>Email address and name (for authentication)</li>
-                <li>Profile information from Google OAuth (if applicable)</li>
-                <li>User role (USER or ADMIN)</li>
+                <li><strong>Email address</strong> - Required for account creation and authentication</li>
+                <li><strong>Name</strong> - Optional, collected during registration or from Google OAuth</li>
+                <li><strong>Password</strong> - Encrypted and securely stored for email/password authentication</li>
+                <li><strong>User role</strong> - Either USER or ADMIN, determines access permissions</li>
+                <li><strong>Email verification status</strong> - Tracks whether your email has been verified</li>
               </ul>
+
+              <h3 className="text-xl font-medium text-gray-900 mb-3">Google OAuth Information</h3>
+              <p className="text-gray-600 mb-3">
+                When you sign up or sign in using Google, we collect the following information from your Google account:
+              </p>
+              <ul className="list-disc pl-6 text-gray-600 mb-4">
+                <li><strong>Email address</strong> - Used for account identification and verification</li>
+                <li><strong>Name</strong> - Your display name from your Google profile</li>
+                <li><strong>Profile picture</strong> - Your Google profile image (optional)</li>
+              </ul>
+              <div className="bg-green-50 border-l-4 border-green-400 p-4 mb-4">
+                <p className="text-green-800">
+                  <strong>Note:</strong> Google OAuth users are automatically considered verified since Google handles email verification on their end.
+                </p>
+              </div>
+
+              <h3 className="text-xl font-medium text-gray-900 mb-3">Email Verification Process</h3>
+              <p className="text-gray-600 mb-3">
+                For email/password registrations, we implement an email verification process:
+              </p>
+              <ul className="list-disc pl-6 text-gray-600 mb-4">
+                <li>A verification email is sent to your registered email address upon registration</li>
+                <li>The email contains a unique verification link valid for 24 hours</li>
+                <li>Clicking the link verifies your email and activates your account</li>
+                <li>Until verified, you cannot sign in to your account</li>
+                <li>We use <strong>Resend</strong> as our email service provider to send verification emails</li>
+              </ul>
+              <div className="bg-blue-50 border-l-4 border-blue-400 p-4 mb-4">
+                <p className="text-blue-800">
+                  <strong>Why we verify:</strong> Email verification helps prevent spam accounts, ensures account security, and confirms you have access to the email address provided.
+                </p>
+              </div>
 
               <h3 className="text-xl font-medium text-gray-900 mb-3">Usage Data</h3>
               <ul className="list-disc pl-6 text-gray-600 mb-4">
@@ -82,9 +116,11 @@ export default function PrivacyPolicy() {
                 We may share information only in the following circumstances:
               </p>
               <ul className="list-disc pl-6 text-gray-600 mb-4">
-                <li>With service providers who help us operate our platform (e.g., hosting, analytics)</li>
-                <li>When required by law or to protect our rights and safety</li>
-                <li>With your explicit consent</li>
+                <li><strong>Google OAuth</strong> - When you use Google sign-in, Google shares your email, name, and profile picture with us based on your OAuth permissions</li>
+                <li><strong>Resend Email Service</strong> - Your email address is shared with Resend solely for the purpose of sending verification emails. Resend does not use your data for other purposes.</li>
+                <li><strong>Service providers</strong> - With service providers who help us operate our platform (e.g., hosting, database providers like Prisma)</li>
+                <li><strong>Legal requirements</strong> - When required by law or to protect our rights and safety</li>
+                <li><strong>With your consent</strong> - With your explicit consent for specific purposes</li>
               </ul>
             </section>
 

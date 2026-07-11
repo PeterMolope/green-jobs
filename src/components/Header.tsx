@@ -75,12 +75,13 @@ export default function Header() {
                 >
                   Sign In
                 </Button>
-                <Button
-                  size="sm"
-                  onClick={() => signIn()}
-                >
-                  Get Started
-                </Button>
+                <Link href="/register">
+                  <Button
+                    size="sm"
+                  >
+                    Get Started
+                  </Button>
+                </Link>
               </div>
             )}
 

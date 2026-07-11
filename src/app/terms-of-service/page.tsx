@@ -69,6 +69,32 @@ export default function TermsOfService() {
                 <li>You are responsible for all activities under your account</li>
                 <li>We may suspend or terminate accounts for violations</li>
               </ul>
+
+              <h3 className="text-xl font-medium text-gray-900 mb-3 mt-6">Authentication Methods</h3>
+              <p className="text-gray-600 mb-3">
+                We offer two methods to create and access your account:
+              </p>
+              <ul className="list-disc pl-6 text-gray-600 mb-4">
+                <li><strong>Email and Password</strong> - Traditional registration with email verification required</li>
+                <li><strong>Google OAuth</strong> - Sign in using your existing Google account</li>
+              </ul>
+
+              <h3 className="text-xl font-medium text-gray-900 mb-3 mt-6">Email Verification Requirement</h3>
+              <p className="text-gray-600 mb-3">
+                For email/password registrations, email verification is mandatory:
+              </p>
+              <ul className="list-disc pl-6 text-gray-600 mb-4">
+                <li>A verification email is sent upon registration</li>
+                <li>You must click the verification link to activate your account</li>
+                <li>Verification links expire after 24 hours</li>
+                <li>You cannot sign in until your email is verified</li>
+                <li>Google OAuth users are automatically verified</li>
+              </ul>
+              <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-4">
+                <p className="text-yellow-800">
+                  <strong>Important:</strong> If you don't receive the verification email, check your spam folder or contact support for assistance.
+                </p>
+              </div>
             </section>
 
             <section className="mb-8">
@@ -147,13 +173,15 @@ export default function TermsOfService() {
                 by our Privacy Policy, which forms part of these Terms.
               </p>
               <ul className="list-disc pl-6 text-gray-600 mb-4">
-                <li>We collect minimal personal information</li>
+                <li>We collect minimal personal information (email, name, password)</li>
                 <li>We do not collect CVs or resumes</li>
-                <li>We do not share your data with third parties</li>
+                <li>We use Google OAuth for authentication (collects email, name, profile picture)</li>
+                <li>We use Resend for email verification emails</li>
+                <li>We do not sell your data to third parties</li>
                 <li>You can access, update, or delete your information</li>
               </ul>
               <p className="text-gray-600 mb-4">
-                Please review our Privacy Policy for detailed information.
+                Please review our Privacy Policy for detailed information about data collection, including specifics on Google OAuth and email verification.
               </p>
             </section>
 
