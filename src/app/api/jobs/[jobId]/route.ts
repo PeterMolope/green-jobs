@@ -11,11 +11,12 @@ function slugify(value: string) {
 
 export async function GET(
   request: Request,
-  { params }: { params: { jobId: string } },
+  { params }: { params: Promise<{ jobId: string }> },
 ) {
   try {
+    const { jobId } = await params;
     const job = await prisma.job.findUnique({
-      where: { slug: params.jobId },
+      where: { slug: jobId },
     });
 
     if (!job) {
@@ -31,13 +32,14 @@ export async function GET(
 
 export async function PUT(
   request: Request,
-  { params }: { params: { jobId: string } },
+  { params }: { params: Promise<{ jobId: string }> },
 ) {
   try {
+    const { jobId } = await params;
     const body = await request.json();
 
     const existingJob = await prisma.job.findUnique({
-      where: { slug: params.jobId },
+      where: { slug: jobId },
     });
 
     if (!existingJob) {
@@ -45,7 +47,7 @@ export async function PUT(
     }
 
     const updatedJob = await prisma.job.update({
-      where: { slug: params.jobId },
+      where: { slug: jobId },
       data: {
         title: body.title ?? existingJob.title,
         description: body.description ?? existingJob.description,
@@ -72,11 +74,12 @@ export async function PUT(
 
 export async function DELETE(
   request: Request,
-  { params }: { params: { jobId: string } },
+  { params }: { params: Promise<{ jobId: string }> },
 ) {
   try {
+    const { jobId } = await params;
     const existingJob = await prisma.job.findUnique({
-      where: { slug: params.jobId },
+      where: { slug: jobId },
     });
 
     if (!existingJob) {
@@ -84,7 +87,7 @@ export async function DELETE(
     }
 
     await prisma.job.delete({
-      where: { slug: params.jobId },
+      where: { slug: jobId },
     });
 
     return NextResponse.json({ success: true });
