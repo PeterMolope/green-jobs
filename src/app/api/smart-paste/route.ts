@@ -1,5 +1,16 @@
 import { NextResponse } from "next/server";
 
+type OpenRouterResponse = {
+  choices?: Array<{
+    message?: {
+      content?: string;
+    };
+  }>;
+  error?: {
+    message?: string;
+  };
+};
+
 function extractJsonObject(content: string): Record<string, unknown> {
   const trimmed = content.trim();
 
@@ -99,10 +110,9 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           success: false,
-          error:
-            "Missing AI provider authentication. Please configure OPENROUTER_API_KEY in your deployment environment or provide a valid Authorization header.",
+          error: "Missing Authentication header",
         },
-        { status: 500 },
+        { status: 401 },
       );
     }
 
@@ -140,16 +150,29 @@ export async function POST(request: Request) {
       },
     );
 
-    const data = await response.json();
+    let data: unknown = null;
+    try {
+      data = await response.json();
+    } catch {
+      data = null;
+    }
+
+    const responseData = data as OpenRouterResponse | null;
+    const errorMessage = responseData?.error?.message;
 
     if (!response.ok) {
-      throw new Error(
-        data?.error?.message ||
-          `Model request failed with status ${response.status}.`,
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            errorMessage ||
+            `Model request failed with status ${response.status}.`,
+        },
+        { status: response.status >= 400 ? response.status : 500 },
       );
     }
 
-    const content = data?.choices?.[0]?.message?.content || "";
+    const content = responseData?.choices?.[0]?.message?.content || "";
     const parsed = extractJsonObject(content);
 
     return NextResponse.json({
