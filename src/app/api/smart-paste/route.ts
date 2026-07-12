@@ -11,12 +11,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const apiKey =
-      process.env.NVIDIA_API_KEY ||
-      process.env.OPENROUTER_API_KEY ||
-      process.env.GEMINI_API_KEY ||
-      process.env.AI_API_KEY ||
-      process.env.API_KEY;
+    const apiKey = process.env.OPENROUTER_API_KEY;
 
     if (!apiKey) {
       return NextResponse.json(
