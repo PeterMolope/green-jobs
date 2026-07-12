@@ -1,5 +1,80 @@
 import { NextResponse } from "next/server";
 
+function extractJsonObject(content: string): Record<string, unknown> {
+  const trimmed = content.trim();
+
+  if (!trimmed) {
+    throw new Error("The AI response was empty.");
+  }
+
+  const fencedMatch = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  const candidates = [fencedMatch?.[1] ?? trimmed];
+
+  const tryParse = (value: string) => {
+    const normalized = value.trim();
+    if (!normalized) {
+      return null;
+    }
+
+    try {
+      return JSON.parse(normalized);
+    } catch {
+      // Try to recover a balanced JSON object from the candidate text.
+    }
+
+    const startIndex = normalized.indexOf("{");
+    if (startIndex === -1) {
+      return null;
+    }
+
+    let depth = 0;
+    let inString = false;
+    let escaped = false;
+
+    for (let index = startIndex; index < normalized.length; index += 1) {
+      const character = normalized[index];
+
+      if (inString) {
+        if (escaped) {
+          escaped = false;
+        } else if (character === "\\") {
+          escaped = true;
+        } else if (character === '"') {
+          inString = false;
+        }
+        continue;
+      }
+
+      if (character === '"') {
+        inString = true;
+      } else if (character === "{") {
+        depth += 1;
+      } else if (character === "}") {
+        depth -= 1;
+        if (depth === 0) {
+          const candidateJson = normalized.slice(startIndex, index + 1);
+          try {
+            return JSON.parse(candidateJson);
+          } catch {
+            return null;
+          }
+        }
+      }
+    }
+
+    return null;
+  };
+
+  for (const candidate of candidates) {
+    const parsed = tryParse(candidate);
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      return parsed as Record<string, unknown>;
+    }
+  }
+
+  throw new Error("The AI response was not valid JSON.");
+}
+
 export async function POST(request: Request) {
   try {
     const { text } = await request.json();
@@ -59,14 +134,7 @@ export async function POST(request: Request) {
     }
 
     const content = data?.choices?.[0]?.message?.content || "";
-    const cleaned = content.replace(/```json|```/g, "").trim();
-
-    let parsed: Record<string, unknown>;
-    try {
-      parsed = JSON.parse(cleaned);
-    } catch {
-      throw new Error("The AI response was not valid JSON.");
-    }
+    const parsed = extractJsonObject(content);
 
     return NextResponse.json({
       success: true,
