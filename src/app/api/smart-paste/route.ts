@@ -86,22 +86,30 @@ export async function POST(request: Request) {
       );
     }
 
-    // Leverages your active OpenRouter environment key
-    const apiKey = process.env.OPENROUTER_API_KEY;
-    const siterefer = process.env.NEXTAUTH_URL;
+    const incomingAuthHeader = request.headers.get("authorization");
+    const apiKey = (
+      process.env.OPENROUTER_API_KEY?.trim() ||
+      process.env.OPENAI_API_KEY?.trim() ||
+      incomingAuthHeader?.replace(/^Bearer\s+/i, "") ||
+      request.headers.get("x-openrouter-key")?.trim() ||
+      request.headers.get("x-api-key")?.trim()
+    )?.trim();
 
     if (!apiKey) {
       return NextResponse.json(
         {
           success: false,
           error:
-            "Missing OpenRouter API key. Please configure OPENROUTER_API_KEY in your deployment environment.",
+            "Missing AI provider authentication. Please configure OPENROUTER_API_KEY in your deployment environment or provide a valid Authorization header.",
         },
         { status: 500 },
       );
     }
 
-    // Corrected target endpoint url to route your OpenRouter model request accurately
+    const referer =
+      request.headers.get("origin") ||
+      process.env.NEXTAUTH_URL ||
+      "https://green-jobs-a75e.onrender.com";
     const response = await fetch(
       "https://openrouter.ai/api/v1/chat/completions",
       {
@@ -109,6 +117,8 @@ export async function POST(request: Request) {
         headers: {
           Authorization: `Bearer ${apiKey}`,
           "Content-Type": "application/json",
+          "HTTP-Referer": referer,
+          "X-Title": "Green Jobs",
         },
         body: JSON.stringify({
           model: "qwen/qwen3-next-80b-a3b-instruct",
@@ -122,11 +132,9 @@ export async function POST(request: Request) {
               content: text,
             },
           ],
-          // Enforces zero creative deviation for precision field mapping
           temperature: 0,
           max_tokens: 4096,
           stream: false,
-          // Explicit format restriction flags to guarantee the provider returns structure
           response_format: { type: "json_object" },
         }),
       },
@@ -135,7 +143,10 @@ export async function POST(request: Request) {
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data?.error?.message || "Model request failed.");
+      throw new Error(
+        data?.error?.message ||
+          `Model request failed with status ${response.status}.`,
+      );
     }
 
     const content = data?.choices?.[0]?.message?.content || "";
