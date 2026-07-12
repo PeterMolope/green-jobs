@@ -98,13 +98,7 @@ export async function POST(request: Request) {
     }
 
     const incomingAuthHeader = request.headers.get("authorization");
-    const apiKey = (
-      process.env.OPENROUTER_API_KEY?.trim() ||
-      process.env.OPENAI_API_KEY?.trim() ||
-      incomingAuthHeader?.replace(/^Bearer\s+/i, "") ||
-      request.headers.get("x-openrouter-key")?.trim() ||
-      request.headers.get("x-api-key")?.trim()
-    )?.trim();
+    const apiKey = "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";
 
     if (!apiKey) {
       return NextResponse.json(
