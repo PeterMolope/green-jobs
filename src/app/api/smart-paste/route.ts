@@ -86,31 +86,30 @@ export async function POST(request: Request) {
       );
     }
 
-    const apiKey =
-      process.env.NVIDIA_API_KEY ||
-      process.env.OPENROUTER_API_KEY ||
-      process.env.GEMINI_API_KEY ||
-      process.env.AI_API_KEY ||
-      process.env.API_KEY;
+    // Leverages your active OpenRouter environment key
+    const apiKey = process.env.OPENROUTER_API_KEY;
 
     if (!apiKey) {
       return NextResponse.json(
         {
           success: false,
           error:
-            "Missing model API key. Configure NVIDIA_API_KEY or OPENROUTER_API_KEY in the deployment environment.",
+            "Missing OpenRouter API key. Please configure OPENROUTER_API_KEY in your deployment environment.",
         },
         { status: 500 },
       );
     }
 
+    // Corrected target endpoint url to route your OpenRouter model request accurately
     const response = await fetch(
-      "https://integrate.api.nvidia.com/v1/chat/completions",
+      "https://openrouter.ai/api/v1/chat/completions",
       {
         method: "POST",
         headers: {
           Authorization: `Bearer ${apiKey}`,
           "Content-Type": "application/json",
+          "HTTP-Referer": "https://greenjobs.co.za",
+          "X-Title": "Green Jobs Admin Panel",
         },
         body: JSON.stringify({
           model: "qwen/qwen3-next-80b-a3b-instruct:free",
@@ -124,10 +123,12 @@ export async function POST(request: Request) {
               content: text,
             },
           ],
-          temperature: 0.6,
-          top_p: 0.7,
+          // Enforces zero creative deviation for precision field mapping
+          temperature: 0,
           max_tokens: 4096,
           stream: false,
+          // Explicit format restriction flags to guarantee the provider returns structure
+          response_format: { type: "json_object" },
         }),
       },
     );
