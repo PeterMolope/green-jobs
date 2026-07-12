@@ -88,6 +88,7 @@ export async function POST(request: Request) {
 
     // Leverages your active OpenRouter environment key
     const apiKey = process.env.OPENROUTER_API_KEY;
+    const siterefer = process.env.NEXTAUTH_URL;
 
     if (!apiKey) {
       return NextResponse.json(
@@ -108,7 +109,7 @@ export async function POST(request: Request) {
         headers: {
           Authorization: `Bearer ${apiKey}`,
           "Content-Type": "application/json",
-          "HTTP-Referer": "https://greenjobs.co.za",
+          "HTTP-Referer": `${siterefer}`,
           "X-Title": "Green Jobs Admin Panel",
         },
         body: JSON.stringify({
