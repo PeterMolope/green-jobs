@@ -1,116 +1,231 @@
-'use client'
+"use client";
 
-import { useState, useEffect } from 'react'
-import { useSession } from 'next-auth/react'
-import { useRouter } from 'next/navigation'
-import Link from 'next/link'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import Header from '@/components/Header'
-import { api } from '@/lib/api'
+import { useState, useEffect, useRef } from "react";
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import Header from "@/components/Header";
+import { api } from "@/lib/api";
 
 interface Job {
-  id: string
-  title: string
-  company: string
-  location: string
-  category: string
-  type: string
-  salary?: string
-  slug: string
-  description: string
-  applyLink: string
-  isActive: boolean
-  createdAt: string
+  id: string;
+  title: string;
+  company: string;
+  location: string;
+  category: string;
+  type: string;
+  salary?: string;
+  slug: string;
+  description: string;
+  applyLink: string;
+  isActive: boolean;
+  createdAt: string;
+}
+
+interface ExtractedJobData {
+  jobTitle?: string;
+  company?: string;
+  location?: string;
+  category?: string;
+  jobType?: string;
+  salary?: string;
+  jobDescription?: string;
+  applicationLink?: string;
 }
 
 export default function AdminPage() {
-  const { data: session, status } = useSession()
-  const router = useRouter()
-  const [jobs, setJobs] = useState<Job[]>([])
-  const [loading, setLoading] = useState(true)
-  const [showCreateForm, setShowCreateForm] = useState(false)
-  const [editingJob, setEditingJob] = useState<Job | null>(null)
+  const { data: session, status } = useSession();
+  const router = useRouter();
+  const [jobs, setJobs] = useState<Job[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [isExtracting, setIsExtracting] = useState(false);
+  const [smartPaste, setSmartPaste] = useState("");
+  const [smartPasteError, setSmartPasteError] = useState("");
+  const [showCreateForm, setShowCreateForm] = useState(false);
+  const [editingJob, setEditingJob] = useState<Job | null>(null);
   const [formData, setFormData] = useState({
-    title: '',
-    description: '',
-    company: '',
-    location: '',
-    category: '',
-    type: '',
-    salary: '',
-    applyLink: '',
-  })
+    title: "",
+    description: "",
+    company: "",
+    location: "",
+    category: "",
+    type: "",
+    salary: "",
+    applyLink: "",
+  });
+  const smartPasteTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const smartPasteAbortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    if (status === 'loading') return
+    if (status === "loading") return;
     if (!session) {
-      router.push('/login?callbackUrl=/admin')
-      return
+      router.push("/login?callbackUrl=/admin");
+      return;
     }
-    if (session?.user?.role !== 'ADMIN') {
-      router.push('/access-denied')
-      return
+    if (session?.user?.role !== "ADMIN") {
+      router.push("/access-denied");
+      return;
     }
-    fetchJobs()
-  }, [session, status, router])
+    fetchJobs();
+  }, [session, status, router]);
+
+  useEffect(() => {
+    return () => {
+      if (smartPasteTimerRef.current) {
+        clearTimeout(smartPasteTimerRef.current);
+      }
+      smartPasteAbortRef.current?.abort();
+    };
+  }, []);
 
   const fetchJobs = async () => {
     try {
-      const data = await api.get('/api/jobs?limit=100')
-      setJobs(data)
+      const data = await api.get("/api/jobs?limit=100");
+      setJobs(data);
     } catch (error) {
-      console.error('Error fetching jobs:', error)
+      console.error("Error fetching jobs:", error);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setLoading(true)
+  const applyExtractedData = (data: ExtractedJobData) => {
+    setFormData((prev) => ({
+      ...prev,
+      title: data.jobTitle || prev.title,
+      company: data.company || prev.company,
+      location: data.location || prev.location,
+      category: data.category || prev.category,
+      type: data.jobType || prev.type,
+      salary: data.salary || prev.salary,
+      description: data.jobDescription || prev.description,
+      applyLink: data.applicationLink || prev.applyLink,
+    }));
+  };
+
+  const extractJobData = async (rawText: string) => {
+    if (!rawText.trim()) {
+      setIsExtracting(false);
+      return;
+    }
+
+    smartPasteAbortRef.current?.abort();
+    const controller = new AbortController();
+    smartPasteAbortRef.current = controller;
+
+    setIsExtracting(true);
+    setSmartPasteError("");
 
     try {
-      if (session?.user?.role !== 'ADMIN') {
-        alert('Access denied. Admin access required.')
-        return
+      const response = await fetch("/api/smart-paste", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ text: rawText }),
+        signal: controller.signal,
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result?.success) {
+        throw new Error(
+          result?.error ||
+            "Unable to extract job data from the pasted content.",
+        );
+      }
+
+      applyExtractedData(result.data as ExtractedJobData);
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") {
+        return;
+      }
+
+      console.error("Error extracting job data:", error);
+      setSmartPasteError(
+        error instanceof Error
+          ? error.message
+          : "Unable to extract job data from the pasted content.",
+      );
+    } finally {
+      if (smartPasteAbortRef.current === controller) {
+        smartPasteAbortRef.current = null;
+      }
+      setIsExtracting(false);
+    }
+  };
+
+  const handleSmartPasteChange = (value: string) => {
+    setSmartPaste(value);
+    setSmartPasteError("");
+
+    if (smartPasteTimerRef.current) {
+      clearTimeout(smartPasteTimerRef.current);
+    }
+
+    if (!value.trim()) {
+      smartPasteAbortRef.current?.abort();
+      smartPasteAbortRef.current = null;
+      setIsExtracting(false);
+      return;
+    }
+
+    if (value.trim().length < 20) {
+      return;
+    }
+
+    smartPasteTimerRef.current = setTimeout(() => {
+      void extractJobData(value);
+    }, 700);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+
+    try {
+      if (session?.user?.role !== "ADMIN") {
+        alert("Access denied. Admin access required.");
+        return;
       }
 
       if (editingJob) {
-        await api.put(`/api/jobs/${editingJob.slug}`, formData)
+        await api.put(`/api/jobs/${editingJob.slug}`, formData);
       } else {
-        await api.post('/api/jobs', formData)
+        await api.post("/api/jobs", formData);
       }
-      
+
       setFormData({
-        title: '',
-        description: '',
-        company: '',
-        location: '',
-        category: '',
-        type: '',
-        salary: '',
-        applyLink: '',
-      })
-      setShowCreateForm(false)
-      setEditingJob(null)
-      fetchJobs()
+        title: "",
+        description: "",
+        company: "",
+        location: "",
+        category: "",
+        type: "",
+        salary: "",
+        applyLink: "",
+      });
+      setShowCreateForm(false);
+      setEditingJob(null);
+      fetchJobs();
     } catch (error) {
-      console.error('Error saving job:', error)
+      console.error("Error saving job:", error);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const handleEdit = (job: Job) => {
-    if (session?.user?.role !== 'ADMIN') {
-      alert('Access denied. Admin access required.')
-      return
+    if (session?.user?.role !== "ADMIN") {
+      alert("Access denied. Admin access required.");
+      return;
     }
 
-    setEditingJob(job)
+    setEditingJob(job);
     setFormData({
       title: job.title,
       description: job.description,
@@ -118,43 +233,43 @@ export default function AdminPage() {
       location: job.location,
       category: job.category,
       type: job.type,
-      salary: job.salary || '',
+      salary: job.salary || "",
       applyLink: job.applyLink,
-    })
-    setShowCreateForm(true)
-  }
+    });
+    setShowCreateForm(true);
+  };
 
   const handleDelete = async (slug: string) => {
-    if (!confirm('Are you sure you want to delete this job?')) return
+    if (!confirm("Are you sure you want to delete this job?")) return;
 
-    if (session?.user?.role !== 'ADMIN') {
-      alert('Access denied. Admin access required.')
-      return
+    if (session?.user?.role !== "ADMIN") {
+      alert("Access denied. Admin access required.");
+      return;
     }
 
     try {
-      await api.delete(`/api/jobs/${slug}`)
-      fetchJobs()
+      await api.delete(`/api/jobs/${slug}`);
+      fetchJobs();
     } catch (error) {
-      console.error('Error deleting job:', error)
+      console.error("Error deleting job:", error);
     }
-  }
+  };
 
   const handleToggleActive = async (job: Job) => {
-    if (session?.user?.role !== 'ADMIN') {
-      alert('Access denied. Admin access required.')
-      return
+    if (session?.user?.role !== "ADMIN") {
+      alert("Access denied. Admin access required.");
+      return;
     }
 
     try {
-      await api.put(`/api/jobs/${job.slug}`, { isActive: !job.isActive })
-      fetchJobs()
+      await api.put(`/api/jobs/${job.slug}`, { isActive: !job.isActive });
+      fetchJobs();
     } catch (error) {
-      console.error('Error toggling job status:', error)
+      console.error("Error toggling job status:", error);
     }
-  }
+  };
 
-  if (status === 'loading') {
+  if (status === "loading") {
     return (
       <div className="min-h-screen bg-gray-50">
         <Header />
@@ -169,32 +284,52 @@ export default function AdminPage() {
           </div>
         </div>
       </div>
-    )
+    );
   }
 
   if (!session) {
-    return null
+    return null;
   }
 
   return (
     <div className="min-h-screen bg-gray-50">
       <Header />
-      
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="mb-6 rounded-xl border border-green-200 bg-white p-4 shadow-sm">
+          <Label
+            htmlFor="smartPaste"
+            className="mb-2 flex items-center gap-2 text-sm font-semibold text-gray-700"
+          >
+            {isExtracting ? "⚡ Extracting job data..." : "Smart Paste"}
+          </Label>
+          <textarea
+            id="smartPaste"
+            value={smartPaste}
+            onChange={(e) => handleSmartPasteChange(e.target.value)}
+            placeholder="Paste full raw job posting text here to auto-fill fields..."
+            rows={5}
+            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-green-500 focus:outline-none"
+          />
+          {smartPasteError && (
+            <p className="mt-2 text-sm text-red-600">{smartPasteError}</p>
+          )}
+        </div>
+
         <div className="flex justify-between items-center mb-8">
           <h1 className="text-3xl font-bold text-gray-900">Admin Dashboard</h1>
-          {session?.user?.role === 'ADMIN' && (
+          {session?.user?.role === "ADMIN" && (
             <Button onClick={() => setShowCreateForm(true)}>
               Create New Job
             </Button>
           )}
         </div>
 
-        {session?.user?.role === 'ADMIN' && (showCreateForm || editingJob) && (
+        {session?.user?.role === "ADMIN" && (showCreateForm || editingJob) && (
           <Card className="mb-8">
             <CardHeader>
               <CardTitle>
-                {editingJob ? 'Edit Job' : 'Create New Job'}
+                {editingJob ? "Edit Job" : "Create New Job"}
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -205,7 +340,9 @@ export default function AdminPage() {
                     <Input
                       id="title"
                       value={formData.title}
-                      onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({ ...formData, title: e.target.value })
+                      }
                       required
                     />
                   </div>
@@ -214,7 +351,9 @@ export default function AdminPage() {
                     <Input
                       id="company"
                       value={formData.company}
-                      onChange={(e) => setFormData({ ...formData, company: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({ ...formData, company: e.target.value })
+                      }
                       required
                     />
                   </div>
@@ -223,7 +362,9 @@ export default function AdminPage() {
                     <Input
                       id="location"
                       value={formData.location}
-                      onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({ ...formData, location: e.target.value })
+                      }
                       required
                     />
                   </div>
@@ -232,7 +373,9 @@ export default function AdminPage() {
                     <Input
                       id="category"
                       value={formData.category}
-                      onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({ ...formData, category: e.target.value })
+                      }
                       required
                     />
                   </div>
@@ -241,7 +384,9 @@ export default function AdminPage() {
                     <Input
                       id="type"
                       value={formData.type}
-                      onChange={(e) => setFormData({ ...formData, type: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({ ...formData, type: e.target.value })
+                      }
                       required
                     />
                   </div>
@@ -250,7 +395,9 @@ export default function AdminPage() {
                     <Input
                       id="salary"
                       value={formData.salary}
-                      onChange={(e) => setFormData({ ...formData, salary: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({ ...formData, salary: e.target.value })
+                      }
                     />
                   </div>
                 </div>
@@ -259,7 +406,9 @@ export default function AdminPage() {
                   <textarea
                     id="description"
                     value={formData.description}
-                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, description: e.target.value })
+                    }
                     required
                     rows={6}
                     className="w-full border border-gray-300 rounded-md px-3 py-2"
@@ -271,30 +420,36 @@ export default function AdminPage() {
                     id="applyLink"
                     type="url"
                     value={formData.applyLink}
-                    onChange={(e) => setFormData({ ...formData, applyLink: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, applyLink: e.target.value })
+                    }
                     required
                   />
                 </div>
                 <div className="flex gap-4">
                   <Button type="submit" disabled={loading}>
-                    {loading ? 'Saving...' : (editingJob ? 'Update Job' : 'Create Job')}
+                    {loading
+                      ? "Saving..."
+                      : editingJob
+                        ? "Update Job"
+                        : "Create Job"}
                   </Button>
                   <Button
                     type="button"
                     variant="outline"
                     onClick={() => {
-                      setShowCreateForm(false)
-                      setEditingJob(null)
+                      setShowCreateForm(false);
+                      setEditingJob(null);
                       setFormData({
-                        title: '',
-                        description: '',
-                        company: '',
-                        location: '',
-                        category: '',
-                        type: '',
-                        salary: '',
-                        applyLink: '',
-                      })
+                        title: "",
+                        description: "",
+                        company: "",
+                        location: "",
+                        category: "",
+                        type: "",
+                        salary: "",
+                        applyLink: "",
+                      });
                     }}
                   >
                     Cancel
@@ -321,7 +476,10 @@ export default function AdminPage() {
             ) : jobs.length > 0 ? (
               <div className="space-y-4">
                 {jobs.map((job) => (
-                  <div key={job.id} className="border border-gray-200 rounded-lg p-4">
+                  <div
+                    key={job.id}
+                    className="border border-gray-200 rounded-lg p-4"
+                  >
                     <div className="flex justify-between items-start">
                       <div className="flex-1">
                         <h3 className="text-lg font-semibold text-gray-900 mb-2">
@@ -333,23 +491,29 @@ export default function AdminPage() {
                           <span>💼 {job.type}</span>
                           <span>📂 {job.category}</span>
                           {job.salary && <span>💰 {job.salary}</span>}
-                          <span>📅 {new Date(job.createdAt).toLocaleDateString()}</span>
+                          <span>
+                            📅 {new Date(job.createdAt).toLocaleDateString()}
+                          </span>
                         </div>
                         <div className="mt-2">
-                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                            job.isActive 
-                              ? 'bg-green-100 text-green-800' 
-                              : 'bg-red-100 text-red-800'
-                          }`}>
-                            {job.isActive ? 'Active' : 'Inactive'}
+                          <span
+                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                              job.isActive
+                                ? "bg-green-100 text-green-800"
+                                : "bg-red-100 text-red-800"
+                            }`}
+                          >
+                            {job.isActive ? "Active" : "Inactive"}
                           </span>
                         </div>
                       </div>
                       <div className="flex gap-2 ml-4">
                         <Link href={`/jobs/${job.slug}`} target="_blank">
-                          <Button variant="outline" size="sm">View</Button>
+                          <Button variant="outline" size="sm">
+                            View
+                          </Button>
                         </Link>
-                        {session?.user?.role === 'ADMIN' && (
+                        {session?.user?.role === "ADMIN" && (
                           <>
                             <Button
                               variant="outline"
@@ -363,7 +527,7 @@ export default function AdminPage() {
                               size="sm"
                               onClick={() => handleToggleActive(job)}
                             >
-                              {job.isActive ? 'Deactivate' : 'Activate'}
+                              {job.isActive ? "Deactivate" : "Activate"}
                             </Button>
                             <Button
                               variant="destructive"
@@ -382,8 +546,11 @@ export default function AdminPage() {
             ) : (
               <div className="text-center py-12">
                 <p className="text-gray-600">No jobs posted yet.</p>
-                {session?.user?.role === 'ADMIN' && (
-                  <Button onClick={() => setShowCreateForm(true)} className="mt-4">
+                {session?.user?.role === "ADMIN" && (
+                  <Button
+                    onClick={() => setShowCreateForm(true)}
+                    className="mt-4"
+                  >
                     Create Your First Job
                   </Button>
                 )}
@@ -393,5 +560,5 @@ export default function AdminPage() {
         </Card>
       </div>
     </div>
-  )
+  );
 }
