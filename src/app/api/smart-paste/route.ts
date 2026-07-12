@@ -109,11 +109,9 @@ export async function POST(request: Request) {
         headers: {
           Authorization: `Bearer ${apiKey}`,
           "Content-Type": "application/json",
-          "HTTP-Referer": `${siterefer}`,
-          "X-Title": "Green Jobs Admin Panel",
         },
         body: JSON.stringify({
-          model: "qwen/qwen3-next-80b-a3b-instruct:free",
+          model: "qwen/qwen3-next-80b-a3b-instruct",
           messages: [
             {
               role: "system",
