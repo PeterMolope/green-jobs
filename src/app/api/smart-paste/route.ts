@@ -11,11 +11,20 @@ export async function POST(request: Request) {
       );
     }
 
-    const apiKey = process.env.NVIDIA_API_KEY || process.env.OPENROUTER_API_KEY;
+    const apiKey =
+      process.env.NVIDIA_API_KEY ||
+      process.env.OPENROUTER_API_KEY ||
+      process.env.GEMINI_API_KEY ||
+      process.env.AI_API_KEY ||
+      process.env.API_KEY;
 
     if (!apiKey) {
       return NextResponse.json(
-        { success: false, error: "Missing Authentication header" },
+        {
+          success: false,
+          error:
+            "Missing model API key. Configure NVIDIA_API_KEY or OPENROUTER_API_KEY in the deployment environment.",
+        },
         { status: 500 },
       );
     }
@@ -29,7 +38,7 @@ export async function POST(request: Request) {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          model: "qwen/qwen3-next-80b-a3b-instruct",
+          model: "qwen/qwen3-next-80b-a3b-instruct:free",
           messages: [
             {
               role: "system",

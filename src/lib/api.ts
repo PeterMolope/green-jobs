@@ -1,47 +1,47 @@
 export const api = {
   async get(endpoint: string) {
-    const response = await fetch(`/api/proxy?path=${encodeURIComponent(endpoint)}`)
+    const response = await fetch(endpoint);
     if (!response.ok) {
-      throw new Error(`API Error: ${response.status}`)
+      throw new Error(`API Error: ${response.status}`);
     }
-    return response.json()
+    return response.json();
   },
 
   async post(endpoint: string, data: any) {
-    const response = await fetch(`/api/proxy?path=${encodeURIComponent(endpoint)}`, {
-      method: 'POST',
+    const response = await fetch(endpoint, {
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
       body: JSON.stringify(data),
-    })
+    });
     if (!response.ok) {
-      throw new Error(`API Error: ${response.status}`)
+      throw new Error(`API Error: ${response.status}`);
     }
-    return response.json()
+    return response.json();
   },
 
   async put(endpoint: string, data: any) {
-    const response = await fetch(`/api/proxy?path=${encodeURIComponent(endpoint)}`, {
-      method: 'PUT',
+    const response = await fetch(endpoint, {
+      method: "PUT",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
       body: JSON.stringify(data),
-    })
+    });
     if (!response.ok) {
-      throw new Error(`API Error: ${response.status}`)
+      throw new Error(`API Error: ${response.status}`);
     }
-    return response.json()
+    return response.json();
   },
 
   async delete(endpoint: string) {
-    const response = await fetch(`/api/proxy?path=${encodeURIComponent(endpoint)}`, {
-      method: 'DELETE',
-    })
+    const response = await fetch(endpoint, {
+      method: "DELETE",
+    });
     if (!response.ok) {
-      throw new Error(`API Error: ${response.status}`)
+      throw new Error(`API Error: ${response.status}`);
     }
-    return response.json()
+    return response.json();
   },
-}
+};
