@@ -41,18 +41,10 @@ export default function JobDetailPage() {
   }, [params.slug])
 
   useEffect(() => {
-    if (session?.user?.email && job) {
+    if (job) {
       checkApplicationStatus()
     }
-  }, [session, job])
-
-  // Auto-apply after sign-in if query param is present
-  useEffect(() => {
-    const autoApply = searchParams.get('auto_apply')
-    if (autoApply === 'true' && session && job && !hasApplied && !applying) {
-      handleApply()
-    }
-  }, [searchParams, session, job, hasApplied, applying])
+  }, [job])
 
   const fetchJob = async (slug: string) => {
     try {
@@ -80,14 +72,6 @@ export default function JobDetailPage() {
   }
 
   const handleApply = async () => {
-    if (!session) {
-      const currentUrl = window.location.pathname
-      // Add query param to auto-apply after sign-in
-      const callbackUrl = `${currentUrl}?auto_apply=true`
-      signIn(undefined, { callbackUrl })
-      return
-    }
-
     if (hasApplied) {
       return
     }
@@ -237,7 +221,7 @@ export default function JobDetailPage() {
                     className="bg-green-600 hover:bg-green-700"
                     disabled={hasApplied || applying}
                   >
-                    {applying ? 'Submitting...' : hasApplied ? 'Applied' : (status === 'loading' ? 'Loading...' : session ? 'Apply Now' : 'Sign In to Apply')}
+                    {applying ? 'Submitting...' : hasApplied ? 'Applied' : 'Apply Now'}
                   </Button>
                   <Button variant="outline" size="lg">
                     Save Job
@@ -286,7 +270,7 @@ export default function JobDetailPage() {
                   className="w-full bg-green-600 hover:bg-green-700"
                   disabled={hasApplied || applying}
                 >
-                  {applying ? 'Submitting...' : hasApplied ? 'Applied' : (status === 'loading' ? 'Loading...' : session ? 'Apply Now' : 'Sign In to Apply')}
+                  {applying ? 'Submitting...' : hasApplied ? 'Applied' : 'Apply Now'}
                 </Button>
               </div>
             </div>
