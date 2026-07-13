@@ -213,13 +213,17 @@ export default function JobDetailPage() {
                 <p className="text-gray-600 mb-6">
                   Click the button below to apply for this position. You will be redirected to the company's application page.
                 </p>
-                
+
+                <p className="text-xs text-gray-500 mb-6">
+                  By clicking the link above or any third-party link within this posting, you are leaving this site and going to a third-party website where the third-party website's terms and privacy policy apply.
+                </p>
+
                 <div className="flex gap-4">
-                  <Button 
+                  <Button
                     onClick={handleApply}
                     size="lg"
                     className="bg-green-600 hover:bg-green-700"
-                    disabled={hasApplied || applying}
+                    disabled={applying}
                   >
                     {applying ? 'Submitting...' : hasApplied ? 'Applied' : 'Apply Now'}
                   </Button>
@@ -268,7 +272,7 @@ export default function JobDetailPage() {
                 <Button 
                   onClick={handleApply}
                   className="w-full bg-green-600 hover:bg-green-700"
-                  disabled={hasApplied || applying}
+                  disabled={applying}
                 >
                   {applying ? 'Submitting...' : hasApplied ? 'Applied' : 'Apply Now'}
                 </Button>
