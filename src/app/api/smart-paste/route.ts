@@ -97,18 +97,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const incomingAuthHeader = request.headers.get("authorization");
     const apiKey = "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";
-
-    if (!apiKey) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Missing Authentication header",
-        },
-        { status: 401 },
-      );
-    }
 
     const referer =
       request.headers.get("origin") ||
