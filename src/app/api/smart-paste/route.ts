@@ -10,6 +10,8 @@ export async function POST(request: Request) {
 
     const systemPrompt = `You are an expert data extraction assistant. Your task is to extract job details from raw text and return them strictly as a JSON object matching the provided schema. Do not include markdown code blocks, conversational text, or explanations. Only return valid JSON.
 
+IMPORTANT: Extract the FULL, COMPLETE job description exactly as it appears in the source text. Do not summarize, condense, or paraphrase. Include all responsibilities, requirements, qualifications, benefits, and any other details from the original posting. Preserve the original structure and formatting as much as possible.
+
 Schema:
 {
   "jobTitle": "string or empty",
@@ -18,7 +20,7 @@ Schema:
   "category": "string or empty (e.g., Software Engineering, Design, Sales)",
   "jobType": "string or empty (e.g., Full-time, Contract, Remote, Hybrid)",
   "salary": "string or empty",
-  "jobDescription": "Extract the detailed description, keeping essential responsibilities and requirements formatted cleanly",
+  "jobDescription": "Extract the COMPLETE, FULL job description exactly as written in the source. Include all responsibilities, requirements, qualifications, benefits, and years of experience if mentioned. Do not summarize or shorten.",
   "applicationLink": "string or empty if not found"
 }`;
 
