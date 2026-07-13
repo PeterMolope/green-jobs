@@ -33,6 +33,8 @@ export default function JobDetailPage() {
   const [error, setError] = useState<string | null>(null)
   const [hasApplied, setHasApplied] = useState(false)
   const [applying, setApplying] = useState(false)
+  const [hasSaved, setHasSaved] = useState(false)
+  const [saving, setSaving] = useState(false)
 
   useEffect(() => {
     if (params.slug) {
@@ -43,8 +45,23 @@ export default function JobDetailPage() {
   useEffect(() => {
     if (job) {
       checkApplicationStatus()
+      checkSavedStatus()
     }
-  }, [job])
+  }, [job, session])
+
+  const checkSavedStatus = async () => {
+    if (!session?.user?.email) return
+    try {
+      const response = await fetch('/api/user/saved-jobs')
+      if (response.ok) {
+        const savedJobs = await response.json()
+        const saved = savedJobs.some((sj: any) => sj.jobId === job?.id)
+        setHasSaved(saved)
+      }
+    } catch (error) {
+      console.error('Error checking saved status:', error)
+    }
+  }
 
   const fetchJob = async (slug: string) => {
     try {
@@ -105,6 +122,54 @@ export default function JobDetailPage() {
       alert('Failed to submit application')
     } finally {
       setApplying(false)
+    }
+  }
+
+  const handleSave = async () => {
+    if (!session) {
+      const currentUrl = window.location.pathname
+      signIn(undefined, { callbackUrl: currentUrl })
+      return
+    }
+
+    if (hasSaved) {
+      // Unsave the job
+      setSaving(true)
+      try {
+        const response = await fetch(`/api/jobs/${job?.id}/save`, {
+          method: 'DELETE'
+        })
+        if (response.ok) {
+          setHasSaved(false)
+        } else {
+          const error = await response.json()
+          alert(error.error || 'Failed to unsave job')
+        }
+      } catch (error) {
+        console.error('Error unsaving job:', error)
+        alert('Failed to unsave job')
+      } finally {
+        setSaving(false)
+      }
+    } else {
+      // Save the job
+      setSaving(true)
+      try {
+        const response = await fetch(`/api/jobs/${job?.id}/save`, {
+          method: 'POST'
+        })
+        if (response.ok) {
+          setHasSaved(true)
+        } else {
+          const error = await response.json()
+          alert(error.error || 'Failed to save job')
+        }
+      } catch (error) {
+        console.error('Error saving job:', error)
+        alert('Failed to save job')
+      } finally {
+        setSaving(false)
+      }
     }
   }
 
@@ -227,8 +292,13 @@ export default function JobDetailPage() {
                   >
                     {applying ? 'Submitting...' : hasApplied ? 'Applied' : 'Apply Now'}
                   </Button>
-                  <Button variant="outline" size="lg">
-                    Save Job
+                  <Button
+                    variant="outline"
+                    size="lg"
+                    onClick={handleSave}
+                    disabled={saving}
+                  >
+                    {saving ? 'Saving...' : hasSaved ? 'Saved' : 'Save Job'}
                   </Button>
                 </div>
               </div>
