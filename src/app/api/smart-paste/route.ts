@@ -10,7 +10,13 @@ export async function POST(request: Request) {
 
     const systemPrompt = `You are an expert data extraction assistant. Your task is to extract job details from raw text and return them strictly as a JSON object matching the provided schema. Do not include markdown code blocks, conversational text, or explanations. Only return valid JSON.
 
-IMPORTANT: Extract the FULL, COMPLETE job description exactly as it appears in the source text. Do not summarize, condense, or paraphrase. Include all responsibilities, requirements, qualifications, benefits, and any other details from the original posting. Preserve the original structure and formatting as much as possible.
+IMPORTANT: Extract the FULL, COMPLETE job description and format it beautifully with proper structure. Use the following formatting rules:
+- Use **bold text** for all section headings (e.g., **About the Role**, **Responsibilities**, **Requirements**, **Qualifications**, **Benefits**, etc.)
+- Use bullet points (•) for listing items under each section
+- Group related information under appropriate section headings
+- Include all responsibilities, requirements, qualifications, benefits, and years of experience if mentioned
+- Do not summarize or shorten - keep all details from the original posting
+- Make the description well-organized and easy to read with clear visual hierarchy
 
 Schema:
 {
@@ -20,7 +26,7 @@ Schema:
   "category": "string or empty (e.g., Software Engineering, Design, Sales)",
   "jobType": "string or empty (e.g., Full-time, Contract, Remote, Hybrid)",
   "salary": "string or empty",
-  "jobDescription": "Extract the COMPLETE, FULL job description exactly as written in the source. Include all responsibilities, requirements, qualifications, benefits, and years of experience if mentioned. Do not summarize or shorten.",
+  "jobDescription": "Extract the COMPLETE, FULL job description and format it with **bold headings** for sections and bullet points for lists. Make it well-organized and presentable.",
   "applicationLink": "string or empty if not found"
 }`;
 
